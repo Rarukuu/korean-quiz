@@ -5,6 +5,7 @@
   const SAVE_KEY = "koreanJourneyProgressV1";
   const QUIZ_SAVE_KEY = "koreanQuestData";
   const MEDIA_DB = "koreanJourneyAlbum";
+  const NOTES_KEY = "koreanJourneyNotesV1";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const stages = ["物語", "単語", "リスニング", "返答", "声に出す"];
@@ -31,6 +32,10 @@
   let activeStoryMistake = false;
   let questionIndex = 0;
   let mediaUrls = [];
+  let notesData = loadNotes();
+  let editingNoteId = null;
+  let activeNotebookId = null;
+  let activeNotebookPage = 0;
 
   function loadProgress() {
     try {
@@ -40,6 +45,21 @@
   }
   function saveProgress() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); return true; }
+    catch { return false; }
+  }
+  function loadNotes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+      if (Array.isArray(saved.notebooks) && Array.isArray(saved.entries)) return { notebooks: saved.notebooks, entries: saved.entries };
+      const oldNotes = Array.isArray(saved.notes) ? saved.notes : [];
+      const names = Array.isArray(saved.categories) ? saved.categories : [...new Set(oldNotes.map((note) => note.category).filter(Boolean))];
+      const notebooks = names.map((name, index) => ({ id: "notebook-migrated-" + index, name, createdAt: new Date().toISOString() }));
+      const entries = oldNotes.map((note) => ({ ...note, notebookId: notebooks.find((book) => book.name === note.category)?.id || notebooks[0]?.id || "" }));
+      return { notebooks, entries };
+    } catch { return { notebooks: [], entries: [] }; }
+  }
+  function saveNotes() {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesData)); return true; }
     catch { return false; }
   }
   function isPerfectRound(round) {
@@ -135,6 +155,7 @@
     $$(".nav-button").forEach((el) => el.classList.toggle("active", el.dataset.screen === name + "Screen"));
     if (name === "home") renderHome();
     if (name === "album") renderAlbum();
+    if (name === "notes") renderNotes();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function renderHome() {
@@ -205,7 +226,7 @@
       const count = document.createElement("span"); count.className = "zone-total";
       const categoryItems = QUIZ_DATA.filter((item) => item.category === category.id && item.format === format);
       const uniqueItems = [...new Map(categoryItems.map((item) => [`${item.ko}|${item.jp}`, item])).values()];
-      count.textContent = uniqueItems.length + "問";
+      count.textContent = "各Lv.7問";
       heading.append(icon, titleGroup, count);
       const track = document.createElement("div"); track.className = "quiz-level-track";
       for (let level = 1; level <= 5; level += 1) {
@@ -341,6 +362,116 @@
   async function speak(text, status) {
     try { await window.KoreanAudio.speak(text, { rate: 0.84 }); if (status) status.textContent = "再生しました。もう一度聞くときは音声ボタンを押してください。"; }
     catch (error) { if (status) status.textContent = window.KoreanAudio?.messageFor(error) || "音声を再生できませんでした。"; }
+  }
+  function resetNoteForm() {
+    editingNoteId = null; $("#noteForm").reset(); $("#noteFormTitle").textContent = "新しいメモ";
+    $("#saveNote").textContent = "メモを追加"; $("#cancelNoteEdit").hidden = true; $("#noteAudioStatus").textContent = "";
+    $("#noteForm").hidden = true; $("#rightPageNotes").hidden = false; $("#notebookPagePrompt").hidden = false;
+  }
+  function renderNotes() {
+    const leftRoot = $("#notesListLeft"); const rightRoot = $("#rightPageNotes"); leftRoot.replaceChildren(); rightRoot.replaceChildren();
+    const entries = notesData.entries.filter((note) => note.notebookId === activeNotebookId);
+    const query = $("#noteSearch").value.trim().toLocaleLowerCase();
+    const filtered = entries.filter((note) => !query || [note.title, note.korean, note.japanese].join(" ").toLocaleLowerCase().includes(query)).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    $("#notesCount").textContent = entries.length + "件";
+    const pageCount = Math.max(1, Math.ceil(filtered.length / 6));
+    activeNotebookPage = Math.min(activeNotebookPage, pageCount - 1);
+    $("#notebookPageNumber").textContent = (activeNotebookPage + 1) + " / " + pageCount;
+    $("#previousNotebookPage").disabled = activeNotebookPage === 0;
+    $("#nextNotebookPage").disabled = activeNotebookPage >= pageCount - 1;
+    if ($("#noteForm").hidden) $("#notebookPagePrompt").hidden = entries.length > 0;
+    if (!filtered.length) {
+      if (entries.length) { const empty = document.createElement("p"); empty.className = "empty-notes"; empty.textContent = "検索に合うメモがありません。"; leftRoot.append(empty); }
+      $("#notebookPagePrompt").hidden = entries.length > 0; return;
+    }
+    const pageStart = activeNotebookPage * 6;
+    const pageEntries = filtered.slice(pageStart, pageStart + 6);
+    pageEntries.forEach((note, index) => {
+      const root = index < 3 ? leftRoot : rightRoot;
+      const card = document.createElement("article"); card.className = "note-card";
+      const top = document.createElement("div"); top.className = "note-card-top";
+      const title = document.createElement("h3"); title.textContent = note.title || "韓国語メモ";
+      top.append(title);
+      const korean = document.createElement("p"); korean.className = "note-card-korean"; korean.lang = "ko"; korean.textContent = note.korean;
+      const meta = document.createElement("p"); meta.className = "note-card-meta"; meta.textContent = new Date(note.updatedAt || note.createdAt).toLocaleDateString("ja-JP");
+      card.append(top, korean);
+      if (note.japanese) { const japanese = document.createElement("p"); japanese.className = "note-card-japanese"; japanese.textContent = note.japanese; card.append(japanese); }
+      card.append(meta);
+      const actions = document.createElement("div"); actions.className = "note-card-actions";
+      const hear = document.createElement("button"); hear.type = "button"; hear.className = "light-button"; hear.textContent = "🔊 発音"; hear.addEventListener("click", () => speak(note.korean, meta));
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "light-button"; edit.textContent = "編集"; edit.addEventListener("click", () => {
+        editingNoteId = note.id; $("#noteTitle").value = note.title || ""; $("#noteKorean").value = note.korean; $("#noteJapanese").value = note.japanese || "";
+        $("#noteFormTitle").textContent = "メモを編集"; $("#saveNote").textContent = "変更を保存"; $("#cancelNoteEdit").hidden = false;
+        $("#notebookPagePrompt").hidden = true; $("#rightPageNotes").hidden = true; $("#noteForm").hidden = false;
+        $("#noteForm").scrollIntoView({ behavior: "smooth", block: "center" }); $("#noteKorean").focus();
+      });
+      actions.append(hear, edit); card.append(actions); root.append(card);
+    });
+  }
+  function renderNotebooks() {
+    const root = $("#notebookList"); root.replaceChildren();
+    notesData.notebooks.forEach((book) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "notebook-button" + (book.id === activeNotebookId ? " active" : "");
+      const title = document.createElement("span"); title.textContent = book.name;
+      const count = document.createElement("small"); count.textContent = notesData.entries.filter((entry) => entry.notebookId === book.id).length + "件";
+      button.append(title, count); button.addEventListener("click", () => openNotebook(book.id)); root.append(button);
+    });
+  }
+  function openNotebook(id) {
+    activeNotebookId = id; const book = notesData.notebooks.find((item) => item.id === id); if (!book) return;
+    $("#activeNotebookTitle").textContent = book.name; $("#notebookDetail").hidden = false; $("#notebookEmptyState").hidden = true; $(".notebook-workspace").classList.add("notebook-is-open");
+    activeNotebookPage = 0; $("#noteSearch").value = ""; resetNoteForm(); renderNotebooks(); renderNotes();
+  }
+  function closeNotebook() {
+    resetNoteForm(); activeNotebookId = null; $("#notebookDetail").hidden = true; $("#notebookEmptyState").hidden = false;
+    $(".notebook-workspace").classList.remove("notebook-is-open"); renderNotebooks();
+  }
+  function showNoteEditor(note = null) {
+    editingNoteId = note?.id || null;
+    $("#noteTitle").value = note?.title || ""; $("#noteKorean").value = note?.korean || ""; $("#noteJapanese").value = note?.japanese || "";
+    $("#noteFormTitle").textContent = note ? "メモを編集" : "新しいメモ";
+    $("#saveNote").textContent = note ? "変更を保存" : "メモを追加"; $("#cancelNoteEdit").hidden = false;
+    $("#notebookPagePrompt").hidden = true; $("#rightPageNotes").hidden = true; $("#noteForm").hidden = false;
+    $("#noteForm").scrollIntoView({ behavior: "smooth", block: "center" }); $("#noteKorean").focus();
+  }
+  function setupNotes() {
+    $("#noteForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const previous = notesData.entries.find((note) => note.id === editingNoteId);
+      const item = { id: previous?.id || "note-" + Date.now(), notebookId: activeNotebookId, title: $("#noteTitle").value.trim(), korean: $("#noteKorean").value.trim(), japanese: $("#noteJapanese").value.trim(), createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+      if (previous) notesData.entries = notesData.entries.map((note) => note.id === previous.id ? item : note); else notesData.entries.unshift(item);
+      const status = $("#noteSaveStatus");
+      if (!saveNotes()) { status.textContent = "ブラウザに保存できませんでした。保存設定をご確認ください。"; return; }
+      if (!previous) activeNotebookPage = Math.floor((notesData.entries.filter((entry) => entry.notebookId === activeNotebookId).length - 1) / 6);
+      resetNoteForm(); status.textContent = previous ? "メモを更新しました。" : "メモを追加しました。"; renderNotebooks(); renderNotes();
+    });
+    $("#noteSpeak").addEventListener("click", () => {
+      const text = $("#noteKorean").value.trim();
+      if (!text) { $("#noteAudioStatus").textContent = "先に韓国語を入力してください。"; return; }
+      speak(text, $("#noteAudioStatus"));
+    });
+    $("#cancelNoteEdit").addEventListener("click", resetNoteForm);
+    $("#addMemoButton").addEventListener("click", () => showNoteEditor());
+    $("#backToNotebooks").addEventListener("click", closeNotebook);
+    $("#noteSearch").addEventListener("input", () => { activeNotebookPage = 0; renderNotes(); });
+    $("#previousNotebookPage").addEventListener("click", () => turnNotebookPage(-1));
+    $("#nextNotebookPage").addEventListener("click", () => turnNotebookPage(1));
+    $("#notebookCreateForm").addEventListener("submit", (event) => {
+      event.preventDefault(); const input = $("#newNotebookName"); const name = input.value.trim(); if (!name) return;
+      const book = { id: "notebook-" + Date.now(), name, createdAt: new Date().toISOString() }; notesData.notebooks.unshift(book);
+      if (!saveNotes()) { notesData.notebooks = notesData.notebooks.filter((item) => item.id !== book.id); $("#notebookSaveStatus").textContent = "ノートを保存できませんでした。"; return; }
+      input.value = ""; $("#notebookSaveStatus").textContent = "ノートを作りました。"; openNotebook(book.id);
+    });
+    renderNotebooks();
+  }
+  function turnNotebookPage(direction) {
+    const spread = $("#notebookDetail .notebook-spread");
+    activeNotebookPage += direction;
+    renderNotes();
+    spread.classList.remove("turn-next", "turn-previous");
+    void spread.offsetWidth;
+    spread.classList.add(direction > 0 ? "turn-next" : "turn-previous");
+    window.setTimeout(() => spread.classList.remove("turn-next", "turn-previous"), 420);
   }
   function shuffle(items) { const a = [...items]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function playQuizFeedbackSound(correct) {
@@ -496,5 +627,6 @@
   const requestedRoute = new URLSearchParams(window.location.search).get("route");
   selectedRoute = ["word", "conversation", "hangul"].includes(requestedRoute) ? requestedRoute : "story";
   renderHome();
+  setupNotes();
   if (selectedRoute !== "story") selectJourneyRoute(selectedRoute);
 })();
