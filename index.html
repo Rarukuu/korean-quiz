@@ -1,183 +1,47 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8ef">
-  <title>Korean Journey — 物語で旅する韓国語</title>
-  <link rel="stylesheet" href="journey.css?v=hiragana-switch-v1-20261231">
-  <script src="audio.js?v=female-audio-20261007" defer></script>
-  <script src="journey-data.js?v=journey-episodes-20261027" defer></script>
-  <script src="questions.js?v=balanced-conversation-levels-v4-20261230" defer></script>
-  <script src="journey.js?v=seven-per-level-v1-20261230" defer></script>
+  <meta name="theme-color" content="#f8f5ed">
+  <title>ひらがな 여행 | 한국어로 배우는 히라가나</title>
+  <link rel="stylesheet" href="app.css?v=hiragana-korean-v2">
+  <script src="app.js?v=hiragana-quiz-modes-v1" defer></script>
 </head>
 <body>
-  <main class="journey-app">
+  <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="index.html" aria-label="ホーム">🇰🇷 <span>Korean Journey</span></a>
-      <nav aria-label="メニュー">
-        <button class="nav-button active" data-screen="homeScreen">旅のマップ</button>
-        <button class="nav-button" data-screen="albumScreen">旅の記録</button>
-        <button class="nav-button" data-screen="notesScreen">学習メモ</button>
-      </nav>
+      <a class="brand" href="index.html" aria-label="히라가나 학습 홈"><span class="brand-mark">あ</span><span>히라가나 한 걸음<small>한국어로 배우는 일본 문자</small></span></a>
+      <a class="back-link" href="../index.html">한국어 앱으로 돌아가기 <span aria-hidden="true">↗</span></a>
     </header>
 
-    <section id="homeScreen" class="screen">
-      <section class="hero">
-        <p class="eyebrow">YOUR KOREAN JOURNEY</p>
-        <h1><span id="heroTitleFirst">マップを進みながら、</span><br><span id="heroTitleSecond">韓国語を身につけよう。</span></h1>
-        <p id="heroDescription">物語、単語、会話。それぞれのルートで場所を選んで挑戦しよう。</p>
-        <div id="storyProgressCard" class="progress-card">
-          <div class="progress-label"><strong>あなたの旅</strong><span id="progressText">0 / 10 話クリア</span></div>
-          <div class="progress-track"><span id="progressFill"></span></div>
-          <p id="nextGoal">最初の物語から始めましょう。</p>
-        </div>
-        <div id="wordProgressCard" class="progress-card route-progress-card" hidden>
-          <div class="progress-label"><strong>単語ルートの進み具合</strong><span id="wordProgressText">0 / 0 カテゴリー完了</span></div>
-          <div class="progress-track"><span id="wordProgressFill"></span></div>
-          <p id="wordProgressDetail">レベルスポットをクリアすると進捗が記録されます。</p>
-        </div>
-        <div id="conversationProgressCard" class="progress-card route-progress-card" hidden>
-          <div class="progress-label"><strong>会話ルートの進み具合</strong><span id="conversationProgressText">0 / 0 会話テーマ完了</span></div>
-          <div class="progress-track"><span id="conversationProgressFill"></span></div>
-          <p id="conversationProgressDetail">会話スポットをクリアすると進捗が記録されます。</p>
-        </div>
-        <div id="hangulProgressCard" class="progress-card route-progress-card" hidden>
-          <div class="progress-label"><strong>ハングル入門の進み具合</strong><span id="hangulProgressText">0 / 3 レベルクリア</span></div>
-          <div class="progress-track"><span id="hangulProgressFill"></span></div>
-          <p id="hangulProgressDetail">文字の組み合わせとパッチムを順に学びます。</p>
-        </div>
-      </section>
-
-      <nav class="journey-route-tabs" aria-label="学習ルート">
-        <button type="button" class="journey-route-tab active" data-route="story" aria-pressed="true"><span>🗺️</span><strong>物語の旅</strong><small>物語と実践ミッション</small></button>
-        <button type="button" class="journey-route-tab" data-route="word" aria-pressed="false"><span>📚</span><strong>単語ルート</strong><small>カテゴリー別に単語を学ぶ</small></button>
-        <button type="button" class="journey-route-tab" data-route="conversation" aria-pressed="false"><span>💬</span><strong>会話ルート</strong><small>短文・会話を場面別に練習</small></button>
-        <button type="button" class="journey-route-tab" data-route="hangul" aria-pressed="false"><span>🔤</span><strong>ハングル入門</strong><small>文字から読み方を練習</small></button>
-      </nav>
-
-      <a class="language-switch-card" href="japanese/index.html"><span aria-hidden="true">🇯🇵</span><span><strong>日本語も学ぶ</strong><small>韓国語の説明で日本語を練習</small></span><b aria-hidden="true">→</b></a>
-
-      <div id="storyRoutePanel" class="journey-route-panel">
-        <section class="map-section" aria-labelledby="mapTitle">
-          <div class="section-heading"><div><p class="eyebrow">SEOUL · BEGINNER ROUTE</p><h2 id="mapTitle">ソウルの物語マップ</h2></div><span class="pill">全10スポット</span></div>
-          <p class="map-instruction">最初のスポットから順番に進もう。物語の単語・リスニング・返答に全問正解すると、次のスポットが開きます。</p>
-          <div class="map-legend" aria-label="マップの見方"><span><i class="legend-dot current"></i>次の目的地</span><span><i class="legend-dot cleared"></i>到着済み</span><span><i class="legend-dot locked"></i>これから</span></div>
-          <div class="map-landscape">
-            <span class="map-label label-north">北村の路地</span><span class="map-label label-river">漢江</span><span class="map-label label-south">南山のふもと</span>
-            <span class="map-landmark landmark-palace" aria-hidden="true"><span>🏯</span><small>宮殿エリア</small></span>
-            <span class="map-landmark landmark-market" aria-hidden="true"><span>🏮</span><small>市場の小道</small></span>
-            <span class="map-landmark landmark-mountain" aria-hidden="true"><span>⛰️</span><small>南山の展望台</small></span>
-            <svg class="route-line" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M100 100 C155 58 235 58 300 100 S430 142 500 100 S635 58 700 100 S835 142 900 100 C930 185 875 240 900 310 C840 352 765 352 700 310 S570 268 500 310 S365 352 300 310 S165 268 100 310" />
-              <path class="route-line-center" d="M100 100 C155 58 235 58 300 100 S430 142 500 100 S635 58 700 100 S835 142 900 100 C930 185 875 240 900 310 C840 352 765 352 700 310 S570 268 500 310 S365 352 300 310 S165 268 100 310" />
-            </svg>
-            <div id="storyMap" class="story-map" aria-label="物語を進めるソウルの旅ルート"></div>
-            <span class="map-sparkle sparkle-one" aria-hidden="true">✦</span><span class="map-sparkle sparkle-two" aria-hidden="true">✦</span>
-          </div>
-          <section class="future-levels">
-            <article><span>🧭</span><div><strong>中級エリア</strong><p>物語 11–20 · これから追加</p></div><span class="lock">🔒</span></article>
-            <article><span>🌟</span><div><strong>上級エリア</strong><p>物語 21–30 · これから追加</p></div><span class="lock">🔒</span></article>
-          </section>
-        </section>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">LEARN HIRAGANA IN KOREAN</p>
+        <h1>한국어로 이해하고,<br><em>ひらがな를 읽어요.</em></h1>
+        <p class="hero-sub">글자 모양과 소리를 하나씩 익혀요. 설명과 문제는 한국어로 진행돼요.</p>
       </div>
-
-      <section id="wordRoutePanel" class="journey-route-panel quiz-route-panel" hidden aria-labelledby="wordRouteTitle">
-        <div class="section-heading"><div><p class="eyebrow">WORD TRAIL</p><h2 id="wordRouteTitle">単語ルート</h2></div><span class="pill">7エリア · 最大5レベル</span></div>
-        <p class="map-instruction">カテゴリーごとにLevel 1から挑戦。選んだスポットの問題を全問解き、満点で次のレベルへ進もう。</p>
-        <div class="direction-picker" role="group" aria-label="単語の出題方向">
-          <button type="button" class="direction-option active" data-direction="ko-jp" aria-pressed="true">韓国語 → 日本語</button>
-          <button type="button" class="direction-option" data-direction="jp-ko" aria-pressed="false">日本語 → 韓国語</button>
-        </div>
-        <div id="wordRouteMap" class="quiz-route-map"></div>
-      </section>
-
-      <section id="conversationRoutePanel" class="journey-route-panel quiz-route-panel" hidden aria-labelledby="conversationRouteTitle">
-        <div class="section-heading"><div><p class="eyebrow">CONVERSATION TRAIL</p><h2 id="conversationRouteTitle">会話ルート</h2></div><span class="pill">短文・会話の練習</span></div>
-        <p class="map-instruction">カテゴリーごとにLevel 1から挑戦。選んだスポットの短文・会話を全問解き、満点で次のレベルへ進もう。</p>
-        <div class="direction-picker" role="group" aria-label="会話の出題方向">
-          <button type="button" class="direction-option active" data-direction="ko-jp" aria-pressed="true">韓国語 → 日本語</button>
-          <button type="button" class="direction-option" data-direction="jp-ko" aria-pressed="false">日本語 → 韓国語</button>
-        </div>
-        <div id="conversationRouteMap" class="quiz-route-map"></div>
-      </section>
-
-      <section id="hangulRoutePanel" class="journey-route-panel quiz-route-panel" hidden aria-labelledby="hangulRouteTitle">
-        <div class="section-heading"><div><p class="eyebrow">HANGUL READING PATH</p><h2 id="hangulRouteTitle">ハングル入門ルート</h2></div><span class="pill">全3レベル</span></div>
-        <p class="map-instruction">文字と音の対応から始め、子音と母音の組み合わせ、パッチムへ進みます。各レベルの問題をすべて解いて満点を取ると、次が開きます。</p>
-        <section class="quiz-zone tone-blue hangul-route-zone" aria-label="ハングルの学習レベル">
-          <header class="quiz-zone-heading"><span class="zone-icon">🔤</span><span class="zone-title-group"><small>文字を読めるようになろう</small><strong>ハングルの読み方</strong></span><span class="zone-total">入門コース</span></header>
-          <div id="hangulRouteMap" class="quiz-level-track hangul-level-track"></div>
-        </section>
-      </section>
-
-      <section class="tool-links">
-        <div><p class="eyebrow">MORE PRACTICE</p><h2>いつもの練習も続けられます</h2></div>
-        <div class="tool-link-grid">
-          <a href="daily-test.html">今日の50問テスト <span>→</span></a>
-          <a href="hangul.html">ハングルの読み方表 <span>→</span></a>
-        </div>
-      </section>
+      <div class="hero-stamp" aria-hidden="true"><span>あいうえお</span><strong>ひらがな</strong><small>기초부터 차근차근</small></div>
+      <div class="progress-card"><div class="progress-label"><strong>나의 학습 기록</strong><span id="progressText">0행 완료</span></div><div class="progress-track"><span id="progressFill"></span></div><p id="progressDetail">각 행의 글자를 익히고 문제를 풀어 보세요.</p></div>
     </section>
 
-    <section id="lessonScreen" class="screen" hidden>
-      <button class="back-button" data-go-home>← 旅のマップ</button>
-      <div id="lessonContent"></div>
-    </section>
+    <section class="workspace" aria-label="일본어 학습">
+      <aside class="sidebar">
+        <div class="section-kicker">학습 순서</div>
+        <div id="categoryList" class="category-list"></div>
+        <div class="sidebar-tip"><span>✦</span><p>한 행의 두 문제를 모두 풀면 다음 행이 열려요.</p></div>
+      </aside>
 
-    <section id="albumScreen" class="screen" hidden>
-      <button class="back-button" data-go-home>← 旅のマップ</button>
-      <p class="eyebrow">MEMORY ALBUM</p>
-      <h1 class="page-title">旅の記録</h1>
-      <p class="lead">韓国語を使ってみた場所や日付、写真・動画を振り返れます。</p>
-      <div id="albumContent" class="album-grid"></div>
+      <section class="lesson-area">
+        <header class="lesson-heading">
+          <div><p class="eyebrow" id="categoryEyebrow">HIRAGANA ROW 01</p><h2 id="categoryTitle">あ행</h2><p id="categoryDescription">기본 모음 글자예요.</p></div>
+        </header>
+        <div class="mode-tabs" role="tablist" aria-label="학습 모드"><button class="mode-tab is-active" type="button" data-mode="learn" role="tab" aria-selected="true">글자 익히기</button><button class="mode-tab" type="button" data-mode="visible" role="tab" aria-selected="false">글자 보고 발음 고르기</button><button class="mode-tab" type="button" data-mode="listen" role="tab" aria-selected="false">소리 듣고 글자 고르기</button></div>
+        <section id="learnPanel" class="learn-panel" aria-live="polite"></section>
+        <section id="quizPanel" class="quiz-panel" hidden aria-live="polite"></section>
+      </section>
     </section>
-
-    <section id="notesScreen" class="screen" hidden>
-      <button class="back-button" data-go-home>← 旅のマップ</button>
-      <p class="eyebrow">YOUR KOREAN NOTES</p>
-      <h1 class="page-title">学習メモ</h1>
-      <p class="lead">場面ごとのノートを作って、学んだことをいつでも追加できます。ノートとメモはこのブラウザに保存されます。</p>
-      <div class="notebook-workspace">
-        <aside class="notebook-sidebar" aria-label="ノート一覧">
-          <h2>自分のノート</h2>
-          <form id="notebookCreateForm" class="notebook-create-form"><label class="sr-only" for="newNotebookName">ノート名</label><input id="newNotebookName" maxlength="60" placeholder="例：テニス" required /><button type="submit" class="primary-button">ノートを作る</button></form>
-          <p id="notebookSaveStatus" class="status-text" role="status"></p>
-          <div id="notebookList" class="notebook-list"></div>
-        </aside>
-        <section id="notebookDetail" class="notebook-detail" aria-live="polite" hidden>
-          <div class="notebook-toolbar"><button id="backToNotebooks" type="button" class="back-button">← ノート一覧へ戻る</button><button id="addMemoButton" type="button" class="add-memo-button">＋ メモを追加</button></div>
-          <div class="notebook-heading"><div><p class="eyebrow">NOTEBOOK</p><h2 id="activeNotebookTitle"></h2></div><span id="notesCount" class="pill">0件</span></div>
-          <div class="notebook-spread">
-            <section class="notebook-page notebook-left-page" aria-label="前のメモ">
-              <div class="notebook-page-heading"><span>NOTES</span><input id="noteSearch" type="search" placeholder="このノートを検索" aria-label="このノートを検索" /></div>
-              <div id="notesListLeft" class="notes-list"></div>
-            </section>
-            <section class="notebook-page notebook-right-page" aria-label="新しいメモ">
-              <div id="rightPageNotes" class="notes-list"></div>
-              <div id="notebookPagePrompt" class="notebook-page-prompt"><span aria-hidden="true">✎</span><p>学んだことを、いつでもここに書き足せます。</p><small>右上の「＋ メモを追加」から始めましょう</small></div>
-              <form id="noteForm" class="note-form" hidden>
-            <h3 id="noteFormTitle">新しいメモ</h3>
-            <label>タイトル（任意）<input id="noteTitle" maxlength="100" placeholder="例：サーブのあとに使う表現" /></label>
-            <label>韓国語<textarea id="noteKorean" rows="3" lang="ko" placeholder="韓国語を入力してください" required></textarea></label>
-            <div class="note-speak-row"><button id="noteSpeak" type="button" class="light-button">🔊 発音を聞く</button><span id="noteAudioStatus" class="status-text" role="status"></span></div>
-            <label>日本語メモ<textarea id="noteJapanese" rows="2" placeholder="意味や使う場面など"></textarea></label>
-            <div class="note-form-actions"><button id="saveNote" type="submit" class="primary-button">メモを追加</button><button id="cancelNoteEdit" type="button" class="light-button" hidden>編集をやめる</button></div>
-            <p id="noteSaveStatus" class="status-text" role="status"></p>
-              </form>
-            </section>
-          </div>
-          <nav class="notebook-page-controls" aria-label="ノートのページ移動">
-            <button id="previousNotebookPage" type="button" class="light-button">← 前の見開き</button>
-            <span id="notebookPageNumber" aria-live="polite">1 / 1</span>
-            <button id="nextNotebookPage" type="button" class="light-button">次の見開き →</button>
-          </nav>
-        </section>
-        <div id="notebookEmptyState" class="notebook-empty-state"><span aria-hidden="true">📒</span><h2>まずノートを作りましょう</h2><p>テニス、日常会話、レストランなど、場面ごとにノートを作れます。</p></div>
-      </div>
-    </section>
-
-    <footer><p>学習の進み具合と旅の記録は、このブラウザに保存されます。</p><p>言語レベルは学習の目安です。資格試験の公式評価ではありません。</p></footer>
+    <footer><span>천천히, 꾸준히.</span><span>ひらがな · 한국어 설명</span></footer>
   </main>
 </body>
 </html>
