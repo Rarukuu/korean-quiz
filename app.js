@@ -72,7 +72,9 @@
   function rowDone(row) { return progress[row.id]?.visible && progress[row.id]?.listening; }
   function isUnlocked(row) {
     const index = rows.indexOf(row);
-    return index === 0 || rows.slice(0, index).every(rowDone);
+    if (index === 0) return true;
+    const previousRow = rows[index - 1];
+    return Boolean(progress[previousRow.id]?.visible || progress[previousRow.id]?.listening);
   }
   function activeBasicDone() { return basicRows.every(rowDone); }
 
@@ -82,7 +84,7 @@
     document.getElementById("progressFill").style.width = `${complete / rows.length * 100}%`;
     text("progressDetail", activeBasicDone() && complete < rows.length
       ? "기본 50음이 끝났어요. 이제 탁점과 작은 글자를 배워요."
-      : complete === rows.length ? "모든 글자를 익혔어요. 훌륭해요!" : "각 행에서 두 종류의 문제를 모두 풀면 다음 행이 열려요.");
+      : complete === rows.length ? "모든 글자를 익혔어요. 훌륭해요!" : "각 행에서 문제를 하나 완료하면 다음 행이 열려요. 두 종류를 모두 풀면 완료로 기록돼요.");
   }
 
   function renderCategories() {
